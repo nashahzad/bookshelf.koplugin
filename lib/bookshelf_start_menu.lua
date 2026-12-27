@@ -298,6 +298,10 @@ function StartMenu:_loadItems()
     -- Display-only (like the scope filter); folder entries are shallow-copied
     -- when their children change so the stored model is never mutated.
     items = filterByMenuAvailability(items)
+    -- Library-only shortcuts are virtual. Never persist them in the editable menu.
+    if self.bw and (self.context or "library") == "library" then
+        items = require("lib/bookshelf_room_hooks").menuItems(items, FOLDER_ICON, _)
+    end
     local _t4 = _gettime()
     logger.dbg(string.format(
         "[bookshelf perf] StartMenu:_loadItems: load=%.0fms stripModules=%.0fms"
@@ -1700,6 +1704,14 @@ end
 -- activation - D-pad select, taps outside every region, and modules that
 -- declare none all pass nil, so on_tap must treat nil as the ordinary tap.
 function StartMenu:_activate(entry, tap_rect, tapped_region)
+    if entry.room and entry.type == "action" then
+        local bw = self.bw
+        self:_close()
+        UIManager:nextTick(function()
+            require("lib/bookshelf_room_hooks").activate(entry.room, bw, Modules)
+        end)
+        return
+    end
     if entry.type == "folder" then
         self:_toggleFlyout(entry.id)
         return
@@ -1783,6 +1795,7 @@ end
 -- Long-press editing. pcall keeps the widget resilient if the edit module
 -- is missing or broken (e.g. a load-time error in bookshelf_start_menu_edit).
 function StartMenu:_editEntry(entry)
+    if entry.room then return end
     local ok, Edit = pcall(require, "lib/bookshelf_start_menu_edit")
     if ok and Edit then Edit.show(self, entry) end
 end

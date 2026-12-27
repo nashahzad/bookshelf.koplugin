@@ -106,7 +106,7 @@ local function splitGenreTags(src)
         local norm = s:gsub("%s+/%s+", "\n")
         for part in norm:gmatch("[^,;|\n]+") do
             local trimmed = part:match("^%s*(.-)%s*$")
-            if trimmed and trimmed ~= "" then t[#t + 1] = trimmed end
+            require("lib/bookshelf_room_titles").appendGenre(t, trimmed)
         end
     end
     return #t > 0 and t or nil
@@ -4259,7 +4259,8 @@ local function _bimDbFingerprint()
     local ok, DataStorage = pcall(require, "datastorage")
     local ok_lfs, lfs = pcall(require, "libs/libkoreader-lfs")
     if not (ok and ok_lfs and DataStorage and lfs) then return nil end
-    local db_path = DataStorage:getSettingsDir() .. "/bookinfo_cache.sqlite3"
+    local db_path = require("lib/bookshelf_bim_db").path(DataStorage:getSettingsDir())
+    if not db_path then return nil end
     local size = lfs.attributes(db_path, "size")
     if not size then return nil end
     local mtime = lfs.attributes(db_path, "modification") or 0
@@ -4279,7 +4280,12 @@ end
 
 local function _lightMetaPersist()
     local ok_p, Persist = pcall(require, "persist")
-    local path = _cachePath("bookshelf.lightmeta")
+    -- A same-version snapshot may be served stale. Keep providers separate.
+    local ok_ds, ds = pcall(require, "datastorage")
+    if not ok_ds then return nil end
+    local db, provider = require("lib/bookshelf_bim_db").path(ds:getSettingsDir())
+    if not db then return nil end
+    local path = _cachePath(provider == "pt" and "bookshelf.lightmeta.pt" or "bookshelf.lightmeta")
     if not (ok_p and Persist and path) then return nil end
     local ok_new, p = pcall(Persist.new, Persist, {
         path  = path,
@@ -5183,7 +5189,7 @@ function Repo.getAll(path, limit, offset, sort_priority, filter, opts)
     local prio_parts = {}
     if priority then
         for _i, lv in ipairs(priority) do
-            prio_parts[#prio_parts + 1] = (lv.key or "") .. (lv.reverse and "R" or "")
+            prio_parts[#prio_parts + 1] = (lv.key or "") .. (lv.folder_titles and ":vol" or "") .. (lv.reverse and "R" or "")
         end
     end
     local cache_key = table.concat({

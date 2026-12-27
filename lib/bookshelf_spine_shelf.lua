@@ -5901,6 +5901,9 @@ function SpineShelf.plan(items, opts)
             end
         end
         local _tl = _gettime()
+        if BookshelfSettings.read("spine_volume_first") == true then
+            label = require("lib/bookshelf_room_titles").volumeFirst(label)
+        end
         local look = SpineShelf.shownLook(rep)
         _t_look = _t_look + (_gettime() - _tl)
         local _tf = _gettime()

@@ -69,4 +69,21 @@ t.test("all present -> live connection on the BIM path", function()
     assert(db.path == "/settings/bookinfo_cache.sqlite3")
 end)
 
+t.test("ProjectTitle moves follow the active manager, even with both caches", function()
+    local manager = { db_location = "/settings/PT_bookinfo_cache.sqlite3" }
+    package.loaded.bookinfomanager = manager
+    local lfs = package.loaded["libs/libkoreader-lfs"]
+    local prev = lfs.attributes
+    lfs.attributes = function(path) assert(path == manager.db_location); return "file" end
+    assert(BimDb.open().path == manager.db_location)
+    lfs.attributes = function(path) assert(path == manager.db_location); return nil end
+    local db, reason = BimDb.open()
+    assert(not db and reason == "no-db")
+    manager.db_location = "/other/unrelated.sqlite3"
+    db, reason = BimDb.open()
+    assert(not db and reason == "unsupported-provider")
+    lfs.attributes = prev
+    package.loaded.bookinfomanager = nil
+end)
+
 t.done()

@@ -43,6 +43,7 @@ local function drill(opts)
     }
     local env = {
         require = function(name)
+            if name == "lib/bookshelf_room_hooks" then return require(name) end
             if name == "lib/bookshelf_tab_model" then
                 return { getById = function() return opts.tab end }
             end

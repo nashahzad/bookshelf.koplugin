@@ -47,6 +47,8 @@ package.loaded["ffi/archiver"] = {
     },
 }
 
+-- Exercise upstream network code independently of the fork's install guard.
+package.loaded["lib/bookshelf_room_hooks"] = { protectUpdates = function() end }
 local Updater = dofile("lib/bookshelf_updater.lua")
 local t = dofile("tests/_helpers.lua").runner()
 

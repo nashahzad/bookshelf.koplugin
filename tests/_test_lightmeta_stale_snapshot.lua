@@ -70,6 +70,7 @@ t.test("a write that only reached the -wal file moves the fingerprint", function
         pcall = pcall, string = string, LIGHTMETA_SNAPSHOT_VERSION = 2,
         require = function(name)
             if name == "datastorage" then return { getSettingsDir = function() return "/s" end } end
+            if name == "lib/bookshelf_bim_db" then return require(name) end
             return lfs
         end,
     }

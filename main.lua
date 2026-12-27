@@ -983,7 +983,15 @@ end
 -- Show or refresh the BookshelfWidget. We keep a single instance live
 -- across the plugin's lifetime so opening a book and closing it doesn't
 -- require destroying + recreating + flashing the FileManager underneath.
+local checked_backups = false
 function Bookshelf:show()
+    if not checked_backups then
+        checked_backups = true
+        UIManager:nextTick(function()
+            local ok = pcall(function() require("lib/bookshelf_edition_backups").prune() end)
+            if not ok then logger.warn("Bookshelf backup cleanup skipped") end
+        end)
+    end
     -- Diag: cradle the whole call so the log shows whether this was a
     -- cold start (new widget) or a warm refresh (existing widget got a
     -- softRefresh). The cold-start path runs BookshelfWidget:init ->

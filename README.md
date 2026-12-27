@@ -1,3 +1,9 @@
+**Reading Room fork** | [Setup and maintenance](reading-room/README.md)
+
+This branch adds a custom Home layout, ProjectTitle support, natural volume order,
+folder management and a Readest Inbox. Use the branch archive for installation.
+The release links and updater instructions below refer to upstream Bookshelf.
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/AndyHazz/bookshelf.koplugin/master/assets/bookshelf-logo-dark.png">

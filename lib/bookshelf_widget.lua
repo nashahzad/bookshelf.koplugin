@@ -1831,6 +1831,14 @@ function BookshelfWidget:_rebuild()
     -- responsiveness affordance that taps already get via onTapStrip.
     self._chip_bar = chips or nil
 
+    if require("lib/bookshelf_room_hooks").buildHome(self, TabModel, logger,
+            hero, not hide_chip_bar and chips, content_w, PAD, FOOTER_H,
+            hero_h + (hide_chip_bar and 0 or (PAD + chip_h))) then
+        self:_persistNavState()
+        self._full_refresh_pending, self._tree_fresh = true, true
+        return
+    end
+
     -- ── Shelf items ───────────────────────────────────────────────────────────
     -- PAGE_SIZE = _pageSize() = _viewSize(): non-overlapping pagination,
     -- so the next-page chevron always advances by a full screen-worth of
@@ -4283,12 +4291,8 @@ function BookshelfWidget:_fetchChipItems(n, want_all)
         -- SortEngine's filename comparator falls back to a.name for lfs
         -- entries -- so passing the full sp also works. Match the group-
         -- source convention and pass sp[2..#] for "within-folder" semantics.
-        local within
         local sp = tab and tab.sort_priority
-        if sp and #sp >= 2 then
-            within = {}
-            for i = 2, #sp do within[#within + 1] = sp[i] end
-        end
+        local within = require("lib/bookshelf_room_hooks").folderOrder(self.chip, sp)
         -- The chip's status filter is inherited by the drill, exactly as its
         -- sort is. A filter is a property of the CHIP ("this shelf shows
         -- unread books"), not of the one listing you happened to be on when
@@ -4306,7 +4310,7 @@ function BookshelfWidget:_fetchChipItems(n, want_all)
             local sopts = {}
             for k, v in pairs(fetch_opts or {}) do sopts[k] = v end
             sopts.root = tip.payload.path
-            return Repo.getFolderSections(LIMIT, offset, sp,
+            return Repo.getFolderSections(LIMIT, offset, within and within[1].folder_titles and within or sp,
                                           tab and tab.filter or nil, sopts)
         end
         return Repo.getAll(tip.payload.path, LIMIT, offset, within,
@@ -7346,6 +7350,12 @@ function BookshelfWidget:_activeShelfModules()
     local SM = require("lib/bookshelf_shelf_modules")
     local tab = require("lib/bookshelf_tab_model").getById(self.chip)
     local mods = SM.list(tab)
+    -- Hide optional cards only during display. Keep the saved layout and
+    -- the editor intact so a later download can bring the card back.
+    if mods and not self._shelf_module_edit then
+        mods = require("lib/bookshelf_room_hooks").visibleModules(mods)
+        if not mods then return nil end
+    end
     -- On a hand-ordered shelf each piece stays beside its book, whatever
     -- changed the collection since (issue 390). The guard: _curatedPieces
     -- asks whether the shelf can be arranged, which asks for its modules.
@@ -10087,6 +10097,8 @@ function BookshelfWidget:_buildPaginationFooter(content_w, label_h, total_pages)
     local Button         = require("ui/widget/button")
     local HorizontalSpan = require("ui/widget/horizontalspan")
     local VerticalSpan   = require("ui/widget/verticalspan")
+    local show_new_folder = self.chip == "rr_folders"
+        and #(self._drilldown_path or {}) == 0
     local bw = self
     local focused_btn = self._footer_cursor_btn   -- "prev", "next", or nil
     -- The footer is always pagination chevrons + page label, regardless
@@ -10242,7 +10254,7 @@ function BookshelfWidget:_buildPaginationFooter(content_w, label_h, total_pages)
             local probe_tw = TextWidget:new{
                 -- Through the same builder as the counter itself, or the
                 -- slot gets sized for one format and painted with the other.
-                text = self:_sourceLoadingText()
+                text = show_new_folder and _("+ New folder") or self:_sourceLoadingText()
                     or self:_pageCounterText(probe, probe, probe, true, probe, probe),
                 face = BFont:getFace(BFont.getUIFontFace() or "cfont", 15),
             }
@@ -10304,8 +10316,15 @@ function BookshelfWidget:_buildPaginationFooter(content_w, label_h, total_pages)
     -- A source still loading the level (its books stand as skeletons): the
     -- counter's place says so, instead of counting stand-ins.
     local loading_text = self:_sourceLoadingText()
+    local page_hold_callback
+    if not show_new_folder then
+        page_hold_callback = function()
+            if Gestures.on("style_cycle") then bw:_flipViewMode() end
+        end
+    end
     local page_text = self:_themeButton(Button:new{
-        text = loading_text or self:_pageCounterText(range_first, range_last, range_total, open_ended),
+        text = show_new_folder and _("+ New folder")
+            or loading_text or self:_pageCounterText(range_first, range_last, range_total, open_ended),
         -- Adopt the Bookshelf UI font (a FontList-resolvable face), like the
         -- rest of the chrome; falls back to cfont in follow mode. Button
         -- resolves text_font_face via Font:getFace, and the UI-font setting
@@ -10314,14 +10333,16 @@ function BookshelfWidget:_buildPaginationFooter(content_w, label_h, total_pages)
         text_font_size = 15,
         width         = slots.page,
         callback      = function()
-            if Gestures.on("page_jump") then bw:_openPageJump() end
+            if show_new_folder then
+                require("lib/bookshelf_folder_manager").create(bw)
+            elseif Gestures.on("page_jump") then
+                bw:_openPageJump()
+            end
         end,
         -- Long-press: flip covers <-> list. The only footer button that
         -- reached this file without a hold -- prev/next already spend theirs
         -- on skip-ten-pages.
-        hold_callback = function()
-            if Gestures.on("style_cycle") then bw:_flipViewMode() end
-        end,
+        hold_callback = page_hold_callback,
         margin        = bm("page"), bordersize = bs("page"), radius = br("page"),
         show_parent = self,
     })
@@ -10993,11 +11014,7 @@ function BookshelfWidget:_jumpScanList()
     -- Folder drill: the drilled path's listing, with the chip's filter and
     -- its level-2+ sort -- the same call _fetchChipItems makes, unpaginated.
     if tip and tip.kind == "folder" then
-        local within
-        if sp and #sp >= 2 then
-            within = {}
-            for i = 2, #sp do within[#within + 1] = sp[i] end
-        end
+        local within = require("lib/bookshelf_room_hooks").folderOrder(self.chip, sp)
         local ok, fetched = pcall(Repo.getAll, tip.payload.path, BIG_LIMIT, 0,
                                   within, tab and tab.filter or nil, fetch_opts)
         -- getAll falls back to the "all" tab's priority when handed none, so

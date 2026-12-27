@@ -822,7 +822,9 @@ function SortEngine.chainedComparator(priority)
     for _i, level in ipairs(priority) do
         local k = SortEngine.KEYS[level.key]
         if k then
-            levels[#levels + 1] = { comparator = k.comparator, reverse = level.reverse }
+            local compare = level.folder_titles and require("lib/bookshelf_room_titles").comparator(
+                cachedTitleKey, cachedFilenameKey, natCmp, SortEngine.KEYS.title.comparator) or k.comparator
+            levels[#levels + 1] = { comparator = compare, reverse = level.reverse }
             used[level.key] = true
         end
     end

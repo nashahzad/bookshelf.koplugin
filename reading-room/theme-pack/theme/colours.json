@@ -1,0 +1,21 @@
+{
+  "day": {
+    "text": "#18241F",
+    "selected shelf": "#224D40",
+    "selected shelf text": "#FFFFFF",
+    "progress bar": "#25614F",
+    "progress track": "#D6DDD5",
+    "folder label": "#E2C798",
+    "folder text": "#211D19",
+    "badge background": "#EAE1C8",
+    "badge text": "#1C302A",
+    "panel": "#FFFEF8",
+    "panel text": "#18241F",
+    "bookmark": "#99452E",
+    "finished bookmark": "#315244",
+    "module card": "#E6F0E9",
+    "module border": "#315244",
+    "menu bar": "#F8F6EC",
+    "page": "#FFFEF8"
+  }
+}

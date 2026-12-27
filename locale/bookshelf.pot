@@ -10803,3 +10803,171 @@ msgstr ""
 #: micromodules/weather.lua:462 micromodules/weather.lua:548
 msgid "Updated %1h ago"
 msgstr ""
+
+#: micromodules/readest_inbox.lua:4
+msgid "Readest Inbox"
+msgstr ""
+
+#: micromodules/readest_inbox.lua:44
+msgid "Set the Readest download folder to Inbox"
+msgstr ""
+
+#: micromodules/readest_inbox.lua:46
+msgid "Inbox folder unavailable"
+msgstr ""
+
+#: micromodules/readest_inbox.lua:47
+msgid "Possible update to your last book"
+msgstr ""
+
+#: micromodules/readest_inbox.lua:48
+msgid "Review downloads"
+msgstr ""
+
+#: micromodules/readest_inbox.lua:48
+msgid "No EPUBs waiting"
+msgstr ""
+
+#: micromodules/readest_inbox.lua:101
+msgid "Replace this local EPUB?"
+msgstr ""
+
+#: micromodules/readest_inbox.lua:101
+msgid "With this download?"
+msgstr ""
+
+#: micromodules/readest_inbox.lua:102
+msgid "The original and its reading data will be backed up. Chapter changes can shift your position and highlights. Check both before syncing. Cloud editions stay separate."
+msgstr ""
+
+#: micromodules/readest_inbox.lua:104
+msgid "Back up and replace"
+msgstr ""
+
+#: micromodules/readest_inbox.lua:110
+msgid "Update stopped."
+msgstr ""
+
+#: micromodules/readest_inbox.lua:115
+msgid "Local edition updated. Check your place before syncing."
+msgstr ""
+
+#: micromodules/readest_inbox.lua:116
+msgid "Restart KOReader to refresh the cover."
+msgstr ""
+
+#: micromodules/readest_inbox.lua:117
+msgid "Backup folder"
+msgstr ""
+
+#: micromodules/readest_inbox.lua:124
+msgid "Undo replacement"
+msgstr ""
+
+#: micromodules/readest_inbox.lua:128
+msgid "Original restored. Download returned to Inbox."
+msgstr ""
+
+#: micromodules/readest_inbox.lua:152
+msgid "Possible edition match"
+msgstr ""
+
+#: micromodules/readest_inbox.lua:155
+msgid "File size alone cannot confirm a newer edition."
+msgstr ""
+
+#: micromodules/readest_inbox.lua:158
+msgid "Show download"
+msgstr ""
+
+#: micromodules/readest_inbox.lua:159
+msgid "Show existing book"
+msgstr ""
+
+#: micromodules/readest_inbox.lua:160
+msgid "Review replacement"
+msgstr ""
+
+#: micromodules/readest_inbox.lua:172
+msgid "Review downloaded EPUBs in the file browser."
+msgstr ""
+
+#: lib/bookshelf_inbox_update.lua:20
+msgid "Could not verify recovery data."
+msgstr ""
+
+#: lib/bookshelf_inbox_update.lua:24
+msgid "Cannot read the download."
+msgstr ""
+
+#: lib/bookshelf_inbox_update.lua:31
+msgid "Download is incomplete or not a recognised EPUB."
+msgstr ""
+
+#: lib/bookshelf_inbox_update.lua:44
+msgid "Files changed. Open the Inbox again."
+msgstr ""
+
+#: lib/bookshelf_inbox_update.lua:46
+msgid "Close the book in KOReader before updating it."
+msgstr ""
+
+#: lib/bookshelf_inbox_update.lua:50
+msgid "Use an unopened download and sidecars stored beside books."
+msgstr ""
+
+#: lib/bookshelf_inbox_update.lua:53
+msgid "This book uses a different reading data location."
+msgstr ""
+
+#: lib/bookshelf_inbox_update.lua:55
+msgid "Restore the missing reading data before updating."
+msgstr ""
+
+#: lib/bookshelf_inbox_update.lua:58
+msgid "Open the Readest library and sign in first."
+msgstr ""
+
+#: lib/bookshelf_inbox_update.lua:85
+msgid "File move failed."
+msgstr ""
+
+#: lib/bookshelf_inbox_update.lua:95
+msgid "Recovery required. Check the backup folder before continuing."
+msgstr ""
+
+#: lib/bookshelf_inbox_update.lua:105
+msgid "No distinct Readest identity found. Both copies were kept."
+msgstr ""
+
+#: lib/bookshelf_inbox_update.lua:109
+msgid "Readest does not link this download to its current file. Rescan the library first."
+msgstr ""
+
+#: lib/bookshelf_inbox_update.lua:114
+msgid "Another Readest entry uses this path. Review the library first."
+msgstr ""
+
+#: lib/bookshelf_inbox_update.lua:120
+msgid "Cannot create a new backup folder."
+msgstr ""
+
+#: lib/bookshelf_inbox_update.lua:124
+msgid "Cannot read book settings."
+msgstr ""
+
+#: lib/bookshelf_inbox_update.lua:128
+msgid "Reading data does not match this edition."
+msgstr ""
+
+#: lib/bookshelf_inbox_update.lua:134
+msgid "Cannot prepare reading data."
+msgstr ""
+
+#: lib/bookshelf_inbox_update.lua:146
+msgid "Readest index verification failed."
+msgstr ""
+
+#: lib/bookshelf_inbox_update.lua:158
+msgid "Files changed. Restore from the backup folder instead."
+msgstr ""

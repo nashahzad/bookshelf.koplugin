@@ -13,7 +13,7 @@ local Picker = {}
 -- { value, label, subtitle }. `exclude` is a list of dirs to drop,
 -- each with its descendants (a folder can't move into itself). Home
 -- is prepended as an explicit first choice.
-function Picker.buildChoices(choices, home, exclude)
+function Picker.buildChoices(choices, home, exclude, include)
     local FileOps = require("lib/bookshelf_file_ops")
     local home_norm = FileOps.normDir(home or "/")
     local ex = {}
@@ -25,12 +25,12 @@ function Picker.buildChoices(choices, home, exclude)
         return false
     end
     local out = {}
-    if not excluded(home_norm) then
+    if not excluded(home_norm) and (not include or include(home_norm)) then
         out[#out + 1] = { value = home_norm, label = _("Home folder"), subtitle = home_norm }
     end
     for _i, c in ipairs(choices or {}) do
         local v = FileOps.normDir(c.value)
-        if not excluded(v) then
+        if not excluded(v) and (not include or include(v)) then
             out[#out + 1] = { value = v, label = c.label, subtitle = c.subtitle }
         end
     end
@@ -46,7 +46,7 @@ function Picker.show(opts)
     local FileOps = require("lib/bookshelf_file_ops")
     local Repo = require("lib/bookshelf_book_repository")
     local home = require("lib/bookshelf_home_dir").get() or "/"
-    local choices = Picker.buildChoices(Repo.getAllFolderChoices(), home, opts.exclude)
+    local choices = Picker.buildChoices(Repo.getAllFolderChoices(), home, opts.exclude, opts.include)
 
     local function cancel() if opts.on_cancel then opts.on_cancel() end end
     local function pick(dir) opts.on_pick(FileOps.normDir(dir)) end
@@ -113,7 +113,15 @@ function Picker.show(opts)
     if opts.new_folder ~= false then
         extra_actions[#extra_actions + 1] = { label = _("New folder\xE2\x80\xA6"), on_tap = new_folder }
     end
-    extra_actions[#extra_actions + 1] = { label = _("Browse device\xE2\x80\xA6"), on_tap = browse_device }
+    if opts.browse_device ~= false then
+        extra_actions[#extra_actions + 1] = { label = _("Browse device\xE2\x80\xA6"), on_tap = browse_device }
+    end
+
+    if #choices == 0 and #extra_actions == 0 then
+        UIManager:show(require("ui/widget/infomessage"):new{ text = _("No folders available."), timeout = 3 })
+        cancel()
+        return
+    end
 
     -- LibraryModal grid (searchable, paginated), pickById's shape.
     local LibraryModal = require("lib/bookshelf_library_modal")

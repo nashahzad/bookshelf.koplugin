@@ -856,5 +856,18 @@ test("added_or_opened: every record shape; nothing known sorts last", function()
         .. table.concat(ids(books), ","))
 end)
 
+test("folder volumes use natural order across spelling variants and side stories", function()
+    local books = {
+        {id=16, doc_props={display_title="Test:ABC: -Sample Story-, Vol. 16"}},
+        {id=31, title="Test:ABC -Sample Story- Short Story Collection, Vol. 1"},
+        {id=10, title="Test:ABC -Sample Story- (Light Novel) Volume 10"},
+        {id=2, name="Test_ABC -Sample Story-, Vol. 02 - Author (903).epub"},
+        {id=3, title="Test:ABC -Sample Story-, Vol. 3: A subtitle"},
+        {id=4, title="Test:ABC -Sample Story-, Vol. 3.5"},
+    }
+    SortEngine.sort(books, {{ key="title", folder_titles=true }})
+    assert(eq(ids(books), {2,3,4,10,16,31}), table.concat(ids(books), ","))
+end)
+
 io.write(string.format("\n%d passed, %d failed\n", pass, fail))
 os.exit(fail == 0 and 0 or 1)

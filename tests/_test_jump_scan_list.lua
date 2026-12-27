@@ -56,6 +56,7 @@ local function scan(opts)
     }
     local env = {
         require = function(name)
+            if name == "lib/bookshelf_room_hooks" then return require(name) end
             assert(name == "lib/bookshelf_tab_model", "unexpected require: " .. name)
             return { getById = function() return opts.tab end }
         end,

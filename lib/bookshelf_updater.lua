@@ -812,4 +812,8 @@ function Updater.installLatestStable(on_success)
     end)
 end
 
+require("lib/bookshelf_room_hooks").protectUpdates(Updater, function()
+    UIManager:show(InfoMessage:new{ text = _("Update Reading Room from its Git branch on your computer.") })
+end)
+
 return Updater

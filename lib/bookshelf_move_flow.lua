@@ -327,6 +327,7 @@ local FOLDER_ERRORS = {
     self    = _("Cannot move a folder into itself."),
     error   = _("Failed to move folder."),
     bad_name = _("Invalid folder name."),
+    protected = _("That folder or destination is reserved or unavailable."),
 }
 
 -- MoveFlow.moveFolder{ bw, folder_path }
@@ -341,8 +342,15 @@ function MoveFlow.moveFolder(opts)
     Picker.show{
         title   = string.format(_("Move %s to\xE2\x80\xA6"), FileOps.basename(folder)),
         exclude = { folder },
+        include = opts.managed_destinations,
+        new_folder = not opts.managed_destinations,
+        browse_device = not opts.managed_destinations,
         on_pick = function(dest_dir)
             local new_dir = FileOps.joinDir(dest_dir, FileOps.basename(folder))
+            if opts.can_change and not opts.can_change(new_dir) then
+                notify(FOLDER_ERRORS.protected, 3)
+                return
+            end
             local lines = {
                 string.format(_("%d books"), n_books),
                 "",
@@ -358,8 +366,13 @@ function MoveFlow.moveFolder(opts)
                 prompt      = table.concat(lines, "\n"),
                 ok_text     = _("Move"),
                 ok_callback = function()
+                    if opts.can_change and not opts.can_change(new_dir) then
+                        notify(FOLDER_ERRORS.protected, 3)
+                        return
+                    end
                     local ok, n_or_err = FileOps.relocateFolder(folder, new_dir)
                     if ok then
+                        if opts.on_changed then opts.on_changed(new_dir) end
                         afterFolderChanged(opts.bw)
                         notify(string.format(_("Moved folder %s."),
                             FileOps.basename(folder)), 3)
@@ -389,9 +402,19 @@ function MoveFlow.renameFolder(opts)
             { text = _("Rename"), is_enter_default = true, callback = function()
                 local new_name = input:getInputText()
                 UIManager:close(input)
+                if opts.can_change then
+                    new_name = new_name:match("^%s*(.-)%s*$")
+                end
                 if new_name == FileOps.basename(folder) then return end
+                local new_dir = FileOps.joinDir(FileOps.parentDir(folder), new_name)
+                if opts.can_change and (FileOps.parentDir(new_dir) ~= FileOps.parentDir(folder)
+                        or not opts.can_change(new_dir)) then
+                    notify(FOLDER_ERRORS.protected, 3)
+                    return
+                end
                 local ok, err = FileOps.renameFolder(folder, new_name)
                 if ok then
+                    if opts.on_changed then opts.on_changed(new_dir) end
                     afterFolderChanged(opts.bw)
                     notify(string.format(_("Renamed to %s."), new_name), 3)
                 else
